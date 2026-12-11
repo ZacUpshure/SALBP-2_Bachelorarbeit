@@ -1,0 +1,115 @@
+from rpw_solver import rpw_solver
+from utils import convert_predeccessor, convert_successors, is_valid, dict_to_list
+from random_solver import random_solver
+import random
+# from mip_solver import solve_salbp2_mip, validate
+from collections import defaultdict
+from sa_solver import simulated_annealing, list_to_dict, objective
+from instance_class import Instance
+from typing import Any
+from tqdm import tqdm
+
+# config is an object that consists of T0, alpha, L, seed, time_budget
+
+def run_experiment(all_instances: list[Instance], m: int, seed: int, time_budget: float) -> dict[str, Any]:
+    results: list[dict[str, Any]] = []
+    # for instance in all_instances:
+    progress = tqdm(all_instances, desc="Experiment", unit="Instanz")  
+    for instance in progress:
+        progress.set_postfix_str(instance.name)  
+
+        # ---Initial Solution---
+        rng = random.Random(seed)
+        prec = instance.precedence
+        task_times = instance.task_time
+        succ: defaultdict[int, list[int]] = convert_successors(prec)
+        pred: defaultdict[int, list[int]] = convert_predeccessor(prec)
+        c_rpw, a_rpw = rpw_solver(instance, m)
+        c_random, a_random = random_solver(pred, task_times, m, seed)
+
+        # ---SA---
+        rpw_sol: dict[int, int] = list_to_dict(a_rpw)
+        rand_sol: dict[int, int] = list_to_dict(a_random)
+
+        rpw_sa = simulated_annealing(rpw_sol, 
+                                     objective=lambda sol: objective(sol, task_times),
+                                     pred=pred, 
+                                     succ=succ,
+                                     m=m,
+                                     rng=rng
+        )
+        random_sa = simulated_annealing(rand_sol, 
+                                        objective=lambda sol: objective(sol, task_times),
+                                        pred=pred, 
+                                        succ=succ,
+                                        m=m,
+                                        rng=rng
+        )
+        # ---Exact reference---
+
+        # res_mip = solve_salbp2_mip(
+        #     instance,
+        #     m,
+        #     time_budget,
+        #     upper_bound=c_rpw,      # RPW-Taktzeit als obere Schranke
+        # )
+
+        # ---Check and Validate---
+
+        # SA_RPW
+        a_rpw_sa, c_rpw_sa = rpw_sa
+
+        assignment: list[list[int]] = dict_to_list(a_rpw_sa, m)
+        if not is_valid(assignment, c_rpw_sa , task_times, prec, m):
+            raise ValueError(f"Ungültige Lösung: {instance.name}, SA-RPW")
+
+        results.append({
+           "instance": instance.name,
+           "variant": "SA-RPW",
+           "initial_solution_c": c_rpw,
+           "initial_solution_a": a_rpw,
+           "c": c_rpw_sa,
+           "assignment": assignment,
+        })
+
+        # SA_RANDOM
+        a_random_sa, c_random_sa = random_sa
+
+        assignment = dict_to_list(a_random_sa, m)
+        if not is_valid(assignment, c_random_sa, task_times, prec, m):
+            raise ValueError(f"Ungültige Lösung: {instance.name}, SA-Zufall")
+
+        results.append({
+           "instance": instance.name,
+           "variant": "SA-Zufall",
+           "initial_solution_c": c_random,
+           "initial_solution_a": a_random,
+           "c": c_random_sa,
+           "assignment": assignment,
+        })
+
+        # MIP
+        # Ohne Lösung (z. B. Zeitlimit) sind c und assignment None -> kein Fehler
+
+        # if res_mip.assignment is not None and not validate(res_mip, instance, m):
+        #     raise ValueError(f"Ungültige Lösung: {instance.name}, MIP")
+
+        # results.append({
+        #    "instance": instance.name,
+        #    "variant": "MIP",
+        #    "c": res_mip.c,
+        #    "assignment": res_mip.assignment,
+        #    "status": res_mip.status,
+        #    "gap": res_mip.gap,
+        #    "runtime": res_mip.runtime,
+        # })
+
+    return {
+        "config": {
+            "m": m,
+            "seed": seed,
+            "time_budget": time_budget,
+        },
+        "results": results,
+    }
+
