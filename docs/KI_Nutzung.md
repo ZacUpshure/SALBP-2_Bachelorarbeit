@@ -24,6 +24,7 @@ und vom Autor geprüft.
 | `pipeline_controller.py` | KI-überarbeitet (Kommandozeile, Aufruf von Auswertung, Export, Protokollierung) | Ablauf und Komponenten nach Entwurf des Autors |
 | `tests/test_salbp2.py` | vollständig KI-generiert | Auftrag; Handbeispiel und Testwerte stammen aus der gemeinsamen Arbeit an der Auswertung |
 | `.gitignore` | KI-generiert | – |
+| Ordnerstruktur (`data/`, `solvers/`, `experiment/`, `evaluation/`, `export/`, `pipeline/`) | Umstrukturierung KI-generiert: Dateien verschoben, Importzeilen angepasst, `__init__.py` angelegt; Inhalte der Dateien unverändert | Ordnerstruktur nach Tabelle 3.1 der Ausarbeitung (Entwurf des Autors) |
 
 Vorhergehende KI-gestützte Arbeiten an RPW, Zufallsstart, Simulated Annealing,
 MIP-Modell und Runner sind in den früheren Gesprächen dokumentiert
@@ -32,9 +33,10 @@ MIP-Modell und Runner sind in den früheren Gesprächen dokumentiert
 ## Ausführen
 
 ```bash
-cd salbp_2/src/salbp_2
-python pipeline_controller.py --data <Ordner mit .alb-Dateien> --m 7 --seed 42
-
 cd salbp_2
+uv run salbp-2 --data <Ordner mit .alb-Dateien> --m 7 --seed 42
+# oder ohne uv:
+PYTHONPATH=src python -m salbp_2.pipeline.pipeline_controller --data <Ordner> --m 7
+
 python -m unittest discover -s tests -v
 ```

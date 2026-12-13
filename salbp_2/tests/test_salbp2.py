@@ -20,19 +20,19 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-SRC = Path(__file__).resolve().parents[1] / "src" / "salbp_2"
+SRC = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
 
-from evaluation_job import lower_bound, per_instance, summary  # noqa: E402
-from export_job import export_all, save_csv  # noqa: E402
-from parser import parse  # noqa: E402
-from random_solver import random_solver  # noqa: E402
-from rpw_solver import rpw_solver  # noqa: E402
-from sa_solver import list_to_dict, objective, simulated_annealing  # noqa: E402
-from utils import (convert_predeccessor, convert_successors,  # noqa: E402
+from salbp_2.evaluation.evaluation_job import lower_bound, per_instance, summary  # noqa: E402
+from salbp_2.export.export_job import export_all, save_csv  # noqa: E402
+from salbp_2.data.parser import parse  # noqa: E402
+from salbp_2.solvers.random_solver import random_solver  # noqa: E402
+from salbp_2.solvers.rpw_solver import rpw_solver  # noqa: E402
+from salbp_2.solvers.sa_solver import list_to_dict, objective, simulated_annealing  # noqa: E402
+from salbp_2.data.utils import (convert_predeccessor, convert_successors,  # noqa: E402
                    dict_to_list, is_valid)
 
-EXAMPLE = SRC / "input.txt"   # Instanz mit n = 50 aus dem Datensatz
+EXAMPLE = Path(__file__).resolve().parent / "data" / "input.txt"   # Instanz mit n = 50 aus dem Datensatz
 M = 7
 
 
@@ -157,7 +157,7 @@ class TestPipeline(unittest.TestCase):
             shutil.copy(EXAMPLE, data / "instance_n=50_1.alb")
             argv = ["pipeline_controller.py", "--data", str(data), "--m", str(M),
                     "--seed", "3", "--time-budget", "1", "--out", str(tmp / "out")]
-            import pipeline_controller
+            from salbp_2.pipeline import pipeline_controller
             with mock.patch.object(sys, "argv", argv):
                 pipeline_controller.main()
             run_dirs = list((tmp / "out").iterdir())

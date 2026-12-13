@@ -1,6 +1,6 @@
 from collections import defaultdict
-from utils import convert_predeccessor, convert_successors
-from instance_class import Instance
+from salbp_2.data.utils import convert_predeccessor, convert_successors
+from salbp_2.data.instance_class import Instance
 
 #https://www.datacamp.com/tutorial/depth-first-search-in-python
 def iterative_dfs(precedence_list: defaultdict[int, list[int]], start: int) -> set[int]:

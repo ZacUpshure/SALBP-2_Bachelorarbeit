@@ -1,5 +1,5 @@
 import re
-from instance_class import Instance
+from salbp_2.data.instance_class import Instance
 from pathlib import Path
 
 def parse(filepath: str | Path) -> Instance:

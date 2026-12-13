@@ -20,7 +20,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from evaluation_job import InstanceRow
+from salbp_2.evaluation.evaluation_job import InstanceRow
 
 
 def make_run_dir(base: Path, m: int, seed: int) -> Path:

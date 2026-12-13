@@ -8,19 +8,21 @@
 # ---------------------------------------------------------------------------
 """Steuert einen kompletten Lauf: Einlesen -> Experiment -> Auswertung -> Export.
 
-Aufruf (im Ordner salbp_2/src/salbp_2):
-    python pipeline_controller.py --data <Ordner mit .alb-Dateien> --m 7 --seed 42
+Aufruf (im Ordner salbp_2):
+    uv run salbp-2 --data <Ordner mit .alb-Dateien> --m 7 --seed 42
+oder ohne uv:
+    PYTHONPATH=src python -m salbp_2.pipeline.pipeline_controller --data <Ordner> --m 7
 """
 
 import argparse
 from pathlib import Path
 
-from config_class import Configuration
-from evaluation_job import per_instance, summary
-from experiment_runner import run_experiment
-from export_job import export_all, make_run_dir
-from logger_setup import setup_logging
-from parser import parse_folder
+from salbp_2.experiment.config_class import Configuration
+from salbp_2.evaluation.evaluation_job import per_instance, summary
+from salbp_2.experiment.experiment_runner import run_experiment
+from salbp_2.export.export_job import export_all, make_run_dir
+from salbp_2.export.logger_setup import setup_logging
+from salbp_2.data.parser import parse_folder
 
 
 def parse_args() -> argparse.Namespace:
