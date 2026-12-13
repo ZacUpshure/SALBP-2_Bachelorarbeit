@@ -26,6 +26,7 @@ sys.path.insert(0, str(SRC))
 
 from salbp_2.evaluation.evaluation_job import (InstanceRow, Result,  # noqa: E402
                                                lower_bound, per_instance, summary)
+from salbp_2.experiment.config_loader import ConfigError, build_settings  # noqa: E402
 from salbp_2.export.export_job import export_all, save_csv  # noqa: E402
 from salbp_2.data.parser import parse  # noqa: E402
 from salbp_2.solvers.random_solver import random_solver  # noqa: E402
@@ -151,6 +152,52 @@ class TestSolversOnExample(unittest.TestCase):
         self.assertLessEqual(c, c0)
 
 
+class TestConfig(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / "daten").mkdir()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def write(self, text: str) -> Path:
+        path = self.tmp / "experiment.toml"
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_file_values_and_relative_paths(self):
+        path = self.write('data = "daten"\nm = 5\nseed = 3\ntime_budget = 10\n')
+        s = build_settings(path, {})
+        self.assertEqual(s.data, (self.tmp / "daten").resolve())  # relativ zur Datei
+        self.assertEqual((s.m, s.seed, s.time_budget), (5, 3, 10.0))
+        self.assertEqual(s.out, (self.tmp / "results").resolve())
+
+    def test_command_line_overrides_file(self):
+        path = self.write('data = "daten"\nm = 5\n')
+        s = build_settings(path, {"m": 9, "seed": None})
+        self.assertEqual(s.m, 9)        # Kommandozeile gewinnt
+        self.assertEqual(s.seed, 42)    # nicht angegeben -> Standardwert
+
+    def test_unknown_key_is_rejected(self):
+        path = self.write('data = "daten"\nstations = 7\n')   # Tippfehler statt m
+        with self.assertRaises(ConfigError):
+            build_settings(path, {})
+
+    def test_missing_data_folder(self):
+        path = self.write('data = "gibt_es_nicht"\n')
+        with self.assertRaises(ConfigError):
+            build_settings(path, {})
+
+    def test_invalid_m(self):
+        path = self.write('data = "daten"\nm = 0\n')
+        with self.assertRaises(ConfigError):
+            build_settings(path, {})
+
+    def test_without_file_needs_data(self):
+        with self.assertRaises(ConfigError):
+            build_settings(None, {})
+
+
 class TestPipeline(unittest.TestCase):
     def test_end_to_end(self):
         tmp = Path(tempfile.mkdtemp())
@@ -158,15 +205,17 @@ class TestPipeline(unittest.TestCase):
             data = tmp / "data"
             data.mkdir()
             shutil.copy(EXAMPLE, data / "instance_n=50_1.alb")
-            argv = ["pipeline_controller.py", "--data", str(data), "--m", str(M),
-                    "--seed", "3", "--time-budget", "1", "--out", str(tmp / "out")]
+            config = tmp / "experiment.toml"
+            config.write_text(f'data = "data"\nm = {M}\nseed = 3\n'
+                              'time_budget = 1\nout = "out"\n', encoding="utf-8")
+            argv = ["salbp-2", "--config", str(config)]
             from salbp_2.pipeline import pipeline_controller
             with mock.patch.object(sys, "argv", argv):
                 pipeline_controller.main()
             run_dirs = list((tmp / "out").iterdir())
             self.assertEqual(len(run_dirs), 1)
             for name in ("per_instance.csv", "summary.json",
-                         "raw_results.json", "run.log"):
+                         "raw_results.json", "run.log", "experiment.toml"):
                 self.assertTrue((run_dirs[0] / name).exists(), name)
         finally:
             import logging

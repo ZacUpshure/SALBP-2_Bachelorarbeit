@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------------------
 # KI-GENERIERT: Datei überarbeitet von Claude Opus 5.5 (Anthropic) am
-# 14.12.2026 auf Anweisung des Autors (Kommandozeile, Auswertung, Export,
-# Protokollierung). Ablauf Parser -> Runner nach Entwurf des Autors.
+# 14.12.2026 auf Anweisung des Autors (Kommandozeile, Konfigurationsdatei,
+# Auswertung, Export, Protokollierung). Ablauf Parser -> Runner nach Entwurf des Autors.
 # Siehe docs/KI_Nutzung.md.
 # Grund: Die geplante Bearbeitungszeit für die Implementierung war abgelaufen.
 # Ab diesem Stand (14.12.2026) wurde der verbleibende Quelltext KI-generiert.
@@ -9,50 +9,70 @@
 """Steuert einen kompletten Lauf: Einlesen -> Experiment -> Auswertung -> Export.
 
 Aufruf (im Ordner salbp_2):
+    uv run salbp-2 --config experiment.toml
+Einzelne Werte lassen sich auf der Kommandozeile überschreiben:
+    uv run salbp-2 --config experiment.toml --seed 5
+Ohne Datei geht es weiterhin nur mit der Kommandozeile:
     uv run salbp-2 --data <Ordner mit .alb-Dateien> --m 7 --seed 42
-oder ohne uv:
-    PYTHONPATH=src python -m salbp_2.pipeline.pipeline_controller --data <Ordner> --m 7
 """
 
 import argparse
+import shutil
 from pathlib import Path
 
-from salbp_2.experiment.config_class import Configuration
+from salbp_2.data.parser import parse_folder
 from salbp_2.evaluation.evaluation_job import per_instance, summary
+from salbp_2.experiment.config_class import Configuration
+from salbp_2.experiment.config_loader import ConfigError, build_settings
 from salbp_2.experiment.experiment_runner import run_experiment
 from salbp_2.export.export_job import export_all, make_run_dir
 from salbp_2.export.logger_setup import setup_logging
-from salbp_2.data.parser import parse_folder
 
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="SALBP-2: SA mit RPW- vs. Zufallsstart")
-    p.add_argument("--data", type=Path, required=True,
+    p.add_argument("--config", type=Path, default=None,
+                   help="Konfigurationsdatei (TOML), z. B. experiment.toml")
+    # Standardwerte None: dann gilt der Wert aus der Datei bzw. der Standardwert
+    p.add_argument("--data", type=Path, default=None,
                    help="Ordner mit den Instanzdateien (*.alb)")
-    p.add_argument("--m", type=int, default=7, help="Anzahl Stationen")
-    p.add_argument("--seed", type=int, default=42, help="Zufalls-Seed")
-    p.add_argument("--time-budget", type=float, default=60,
+    p.add_argument("--m", type=int, default=None, help="Anzahl Stationen")
+    p.add_argument("--seed", type=int, default=None, help="Zufalls-Seed")
+    p.add_argument("--time-budget", type=float, default=None,
                    help="Zeitbudget in Sekunden")
-    p.add_argument("--out", type=Path, default=Path("results"),
+    p.add_argument("--out", type=Path, default=None,
                    help="Basisordner für die Ergebnisse")
     return p.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    config = Configuration(seed=args.seed, m=args.m, time_budget=args.time_budget)
+    try:
+        settings = build_settings(args.config, {
+            "data": args.data, "m": args.m, "seed": args.seed,
+            "time_budget": args.time_budget, "out": args.out,
+        })
+    except ConfigError as e:
+        raise SystemExit(f"Fehler in den Einstellungen: {e}")
 
-    run_dir = make_run_dir(args.out, config.m, config.seed)
+    config = Configuration(seed=settings.seed, m=settings.m,
+                           time_budget=settings.time_budget)
+
+    run_dir = make_run_dir(settings.out, config.m, config.seed)
     log = setup_logging(run_dir)
     log.info("Start: %s", config)
+    log.info("Einstellungen: %s", settings.as_dict())
     log.info("Ergebnisordner: %s", run_dir)
+    if args.config is not None:
+        # Kopie der verwendeten Datei, damit der Lauf nachvollziehbar bleibt
+        shutil.copy(args.config, run_dir / "experiment.toml")
 
     # 1. Einlesen
-    instances = parse_folder(args.data)
+    instances = parse_folder(settings.data)
     if not instances:
-        log.error("Keine Instanzen in %s gefunden.", args.data)
+        log.error("Keine Instanzen in %s gefunden.", settings.data)
         raise SystemExit(1)
-    log.info("%d Instanzen eingelesen aus %s", len(instances), args.data)
+    log.info("%d Instanzen eingelesen aus %s", len(instances), settings.data)
 
     # 2. Experiment
     experiment = run_experiment(instances, m=config.m, seed=config.seed,
