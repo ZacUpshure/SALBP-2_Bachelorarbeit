@@ -1,0 +1,20 @@
+# Versuchseinstellungen für den Aufruf:  uv run salbp-2 --config experiment.toml
+# Relative Pfade gelten ab dem Ordner dieser Datei (salbp_2/).
+# Werte auf der Kommandozeile (z. B. --seed 5) überschreiben die Werte hier.
+# KI-generiert (Claude Opus 5.5, 14.12.2026), siehe docs/KI_Nutzung.md.
+
+# Ordner mit den Otto-Instanzen (n = 50, *.alb).
+# Annahme: Daten liegen in bachelorarbeit_code/data neben dem Repository.
+data = "../../data"
+
+# Anzahl Stationen
+m = 7
+
+# Zufalls-Seed
+seed = 42
+
+# Zeitbudget je SA-Lauf in Sekunden
+time_budget = 60
+
+# Basisordner für die Ergebnisse (pro Lauf ein Unterordner)
+out = "results"
