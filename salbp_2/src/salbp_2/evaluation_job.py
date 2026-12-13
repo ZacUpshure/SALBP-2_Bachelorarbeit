@@ -19,6 +19,13 @@ class InstanceRow(TypedDict):
 # 2. mittlere taktzeit SA-RND
 # 3. Untere Schranke 
 
+# Was wir wissen möchten ist, auf wie vielen Instanzen, 
+# RPW ->
+#  -> Besser 
+#  -> Gleich
+#  -> Schlechter 
+#  ist... Und wie groß ist der unterschied im Durchschnitt in Prozent ?.
+
 def per_instance(results: list[Result]) -> list[InstanceRow]:
     """mittlere taktzeit SA-RPW, SA-RND"""
     werte: dict[tuple[str, str], list[int]] = {}
@@ -41,14 +48,41 @@ def per_instance(results: list[Result]) -> list[InstanceRow]:
         })
     return rows
 
-# Was wir wissen möchten ist, auf wie vielen Instanzen, 
-# RPW ->
-#  -> Besser 
-#  -> Gleich
-#  -> Schlechter 
-#  ist... Und wie groß ist der unterschied im Durchschnitt in Prozent ?.
+def lower_bound(task_times: dict[int, int], m: int) -> int:
+    """LC für die Taktzeit nach Ritt & Costa (2018)"""
+    longest_task = max(task_times.values())
+    workload_bound = -(-sum(task_times.values()) // m)
+
+    return max(longest_task, workload_bound)
  
 def summary(rows: list[InstanceRow]) -> dict[str, float]:
     """anzahl besser/gleich/schlecht"""
+    better = 0
+    equal = 0
+    worse = 0
+    diffs: list[float] = []
+
+    for row in rows:
+        c_rpw = row["c_rpw"]
+        c_random = row["c_random"]
+        # 1. diff ausrechnen und an diffs anhängen
+        diff = (c_random - c_rpw) / c_random * 100
+        diffs.append(diff)
+        # 2. passenden Zähler erhöhen
+        if c_rpw < c_random:          # RPW hat die kleinere Taktzeit
+            better += 1
+        elif c_rpw == c_random:        # beide gleich
+            equal += 1
+        else:
+            worse += 1
+
+    mean_diff_percent = mean(diffs)
+
+    return {
+        "rpw_better": better,
+        "rpw_worse": worse,
+        "equal": equal,
+        "mean_diff_percent": mean_diff_percent,   # Mittelwert von diffs
+    }
 
 
