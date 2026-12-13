@@ -5,7 +5,6 @@ from typing import Any
 from config_class import Configuration
 
 data_dir = Path("/Users/aaronengelmann/Desktop/bachelorarbeit_code/data")
-
 all_instances = parse_folder(data_dir)
 config = Configuration(seed=42, m=7, time_budget=60)
 experiment_1: dict[str, Any] = run_experiment(all_instances, 

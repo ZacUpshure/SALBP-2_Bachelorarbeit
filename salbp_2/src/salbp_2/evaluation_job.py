@@ -1,70 +1,54 @@
-import math
-from statistics import mean, median
-from typing import Any
+from statistics import mean
+from typing import TypedDict
 
 
-def reference_c(mip: dict[str, Any] | None) -> tuple[int | None, bool]:
-    """Referenzwert und ob er bewiesen optimal ist."""
-    if mip is None:
-        return None, False
-    if mip.get("status") == "OPTIMAL":
-        return mip["c"], True
-    lower_bound = mip.get("lower_bound")
-    if lower_bound is None:
-        return None, False
-    return math.ceil(lower_bound - 1e-6), False
+class Result(TypedDict):
+    instance: str
+    variant: str
+    c: int
 
 
-def deviation(c: float, c_ref: int | None) -> float | None:
-    return None if c_ref is None else (c - c_ref) / c_ref
+class InstanceRow(TypedDict):
+    instance: str
+    c_rpw: float
+    c_random: float
 
+# ist SA mit RPW besser als SA mit RND
 
-def evaluate(experiment: dict[str, Any]) -> list[dict[str, Any]]:
-    """Eine Zeile pro Instanz mit allen Kennzahlen."""
-    # Einträge nach Instanz und Variante gruppieren
-    by_instance: dict[str, dict[str, dict[str, Any]]] = {}
-    for entry in experiment["results"]:
-        by_instance.setdefault(entry["instance"], {})[entry["variant"]] = entry
+# 1. mittlere taktzeit SA-RPW
+# 2. mittlere taktzeit SA-RND
+# 3. Untere Schranke 
 
-    rows: list[dict[str, Any]] = []
-    for name, variants in by_instance.items():
-        rpw = variants["SA-RPW"]
-        rand = variants["SA-Zufall"]
-        c_ref, optimal = reference_c(variants.get("MIP"))
+def per_instance(results: list[Result]) -> list[InstanceRow]:
+    """mittlere taktzeit SA-RPW, SA-RND"""
+    werte: dict[tuple[str, str], list[int]] = {}
 
+    for result in results:
+        key  = (result["instance"], result["variant"])
+        werte.setdefault(key, []).append(result["c"])
+
+    # Instanznamen aus den Schlüsseln holen.
+    # Name ist das Element an Position 0
+    # Namen ohne duplikate sammeln und sortieren
+    names: list[str] = sorted({key[0] for key in werte})
+
+    rows: list[InstanceRow] = []
+    for name in names:
         rows.append({
             "instance": name,
-            "m": experiment["config"]["m"],
-            "seed": experiment["config"]["seed"],
-            "c_rpw_start": rpw["initial_solution_c"],
-            "c_random_start": rand["initial_solution_c"],
-            "c_sa_rpw": rpw["c"],
-            "c_sa_random": rand["c"],
-            # positiv = SA-RPW ist besser
-            "rel_diff": (rand["c"] - rpw["c"]) / rand["c"],
-            "improvement_rpw": (rpw["initial_solution_c"] - rpw["c"]) / rpw["initial_solution_c"],
-            "improvement_random": (rand["initial_solution_c"] - rand["c"]) / rand["initial_solution_c"],
-            "c_ref": c_ref,
-            "ref_is_optimal": optimal,
-            "dev_rpw_start": deviation(rpw["initial_solution_c"], c_ref),
-            "dev_sa_rpw": deviation(rpw["c"], c_ref),
-            "dev_sa_random": deviation(rand["c"], c_ref),
+            "c_rpw":    mean(werte[(name, "SA-RPW")]),   # Mittelwert von werte[(name, "SA-RPW")]
+            "c_random": mean(werte[(name, "SA-Zufall")]),   # Mittelwert von werte[(name, "SA-Zufall")]
         })
     return rows
 
+# Was wir wissen möchten ist, auf wie vielen Instanzen, 
+# RPW ->
+#  -> Besser 
+#  -> Gleich
+#  -> Schlechter 
+#  ist... Und wie groß ist der unterschied im Durchschnitt in Prozent ?.
+ 
+def summary(rows: list[InstanceRow]) -> dict[str, float]:
+    """anzahl besser/gleich/schlecht"""
 
-def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    """Kennzahlen über alle Zeilen."""
-    diffs = [row["rel_diff"] for row in rows]
-    summary: dict[str, Any] = {
-        "n_instances": len(rows),
-        "rpw_better": sum(d > 0 for d in diffs),
-        "equal": sum(d == 0 for d in diffs),
-        "rpw_worse": sum(d < 0 for d in diffs),
-        "mean_rel_diff": mean(diffs),
-        "median_rel_diff": median(diffs),
-    }
-    for key in ("dev_rpw_start", "dev_sa_rpw", "dev_sa_random"):
-        values = [row[key] for row in rows if row[key] is not None]
-        summary[f"mean_{key}"] = mean(values) if values else None
-    return summary
+
