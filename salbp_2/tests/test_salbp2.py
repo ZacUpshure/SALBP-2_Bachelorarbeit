@@ -18,12 +18,14 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 SRC = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
 
-from salbp_2.evaluation.evaluation_job import lower_bound, per_instance, summary  # noqa: E402
+from salbp_2.evaluation.evaluation_job import (InstanceRow, Result,  # noqa: E402
+                                               lower_bound, per_instance, summary)
 from salbp_2.export.export_job import export_all, save_csv  # noqa: E402
 from salbp_2.data.parser import parse  # noqa: E402
 from salbp_2.solvers.random_solver import random_solver  # noqa: E402
@@ -36,13 +38,13 @@ EXAMPLE = Path(__file__).resolve().parent / "data" / "input.txt"   # Instanz mit
 M = 7
 
 
-def hand_results() -> list[dict]:
+def hand_results() -> list[Result]:
     """2 Instanzen x 2 Seeds, Werte im Kopf nachrechenbar, absichtlich gemischt."""
     data = [("B", "SA-RPW", 1, 200), ("A", "SA-RPW", 1, 100),
             ("A", "SA-RPW", 2, 102), ("A", "SA-Zufall", 1, 104),
             ("A", "SA-Zufall", 2, 106), ("B", "SA-Zufall", 1, 199),
             ("B", "SA-RPW", 2, 201), ("B", "SA-Zufall", 2, 200)]
-    return [{"instance": i, "variant": v, "seed": s, "c": c} for i, v, s, c in data]
+    return [{"instance": i, "variant": v, "c": c} for i, v, _seed, c in data]
 
 
 class TestEvaluation(unittest.TestCase):
@@ -67,7 +69,8 @@ class TestEvaluation(unittest.TestCase):
         self.assertAlmostEqual(s["mean_diff_percent"], expected)
 
     def test_summary_equal(self):
-        s = summary([{"instance": "X", "c_rpw": 50, "c_random": 50}])
+        row: InstanceRow = {"instance": "X", "c_rpw": 50, "c_random": 50}
+        s = summary([row])
         self.assertEqual(s["equal"], 1)
         self.assertEqual(s["mean_diff_percent"], 0)
 
@@ -95,7 +98,7 @@ class TestExport(unittest.TestCase):
 
     def test_export_all_writes_three_files(self):
         rows = per_instance(hand_results())
-        experiment = {"config": {"m": M, "seed": 1, "time_budget": 1},
+        experiment: dict[str, Any] = {"config": {"m": M, "seed": 1, "time_budget": 1},
                       "results": hand_results()}
         export_all(self.tmp, rows, summary(rows), experiment)
         for name in ("per_instance.csv", "summary.json", "raw_results.json"):
@@ -116,12 +119,12 @@ class TestSolversOnExample(unittest.TestCase):
         cls.pred = convert_predeccessor(cls.inst.precedence)
         cls.lb = lower_bound(cls.T, M)
 
-    def check(self, assignment, c):
+    def check(self, assignment: list[list[int]], c: float) -> None:
         self.assertTrue(is_valid(assignment, c, self.T, self.inst.precedence, M))
         self.assertGreaterEqual(c, self.lb)
 
     def test_validator_detects_violation(self):
-        c, a = rpw_solver(self.inst, M)
+        _c, a = rpw_solver(self.inst, M)
         sol = list_to_dict(a)
         i, j = self.inst.precedence[0]
         sol[i], sol[j] = M - 1, 0          # Vorgänger hinter Nachfolger

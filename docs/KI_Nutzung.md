@@ -25,6 +25,7 @@ und vom Autor geprüft.
 | `tests/test_salbp2.py` | vollständig KI-generiert | Auftrag; Handbeispiel und Testwerte stammen aus der gemeinsamen Arbeit an der Auswertung |
 | `.gitignore` | KI-generiert | – |
 | Ordnerstruktur (`data/`, `solvers/`, `experiment/`, `evaluation/`, `export/`, `pipeline/`) | Umstrukturierung KI-generiert: Dateien verschoben, Importzeilen angepasst, `__init__.py` angelegt; Inhalte der Dateien unverändert | Ordnerstruktur nach Tabelle 3.1 der Ausarbeitung (Entwurf des Autors) |
+| `py.typed`, Typangaben in `tests/test_salbp2.py` | KI-generiert (Behebung von Pylance-Meldungen im strengen Modus) | Auftrag und Prüfung |
 
 Vorhergehende KI-gestützte Arbeiten an RPW, Zufallsstart, Simulated Annealing,
 MIP-Modell und Runner sind in den früheren Gesprächen dokumentiert
