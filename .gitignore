@@ -1,0 +1,6 @@
+# KI-generiert (Claude Opus 5.5, 14.12.2026), siehe docs/KI_Nutzung.md
+__pycache__/
+*.pyc
+.venv/
+results/
+.DS_Store
