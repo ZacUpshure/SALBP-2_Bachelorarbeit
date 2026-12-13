@@ -31,7 +31,7 @@ from typing import Any
 
 from ortools.linear_solver import pywraplp
 
-from instance_class import Instance
+from salbp_2.data.instance_class import Instance
 
 
 @dataclass

@@ -1,11 +1,11 @@
-from rpw_solver import rpw_solver
-from utils import convert_predeccessor, convert_successors, is_valid, dict_to_list
-from random_solver import random_solver
+from salbp_2.solvers.rpw_solver import rpw_solver
+from salbp_2.data.utils import convert_predeccessor, convert_successors, is_valid, dict_to_list
+from salbp_2.solvers.random_solver import random_solver
 import random
 # from mip_solver import solve_salbp2_mip, validate
 from collections import defaultdict
-from sa_solver import simulated_annealing, list_to_dict, objective
-from instance_class import Instance
+from salbp_2.solvers.sa_solver import simulated_annealing, list_to_dict, objective
+from salbp_2.data.instance_class import Instance
 from typing import Any
 from tqdm import tqdm
 

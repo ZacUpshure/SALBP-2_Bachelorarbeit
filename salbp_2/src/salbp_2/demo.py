@@ -1,11 +1,11 @@
 from pathlib import Path
-from parser import parse_folder
-from utils import convert_successors, convert_predeccessor
-from random_solver import random_solver
+from salbp_2.data.parser import parse_folder
+from salbp_2.data.utils import convert_successors, convert_predeccessor
+from salbp_2.solvers.random_solver import random_solver
 import random
-from rpw_solver import rpw_solver
+from salbp_2.solvers.rpw_solver import rpw_solver
 from collections import defaultdict
-from sa_solver import is_feasible, list_to_dict, shift_neighbor, objective, simulated_annealing 
+from salbp_2.solvers.sa_solver import is_feasible, list_to_dict, shift_neighbor, objective, simulated_annealing 
 
 # from mip_solver import solve_salbp2_mip, validate
 

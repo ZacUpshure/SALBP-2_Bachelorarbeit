@@ -1,7 +1,7 @@
 import random
 from collections import defaultdict
-from sa_solver import objective
-from utils import create_tasks
+from salbp_2.solvers.sa_solver import objective
+from salbp_2.data.utils import create_tasks
 
 
 def random_order(tasks: list[int], pred: defaultdict[int, list[int]],
