@@ -38,12 +38,14 @@ def parse(filepath: str | Path) -> Instance:
 
 def parse_folder(folder_path: str | Path, pattern: str = "*.alb") -> list[Instance]:
     folder = Path(folder_path)
-
+    ### AI generated -- Gemini
+    ### ---start
     def sort_key(path: Path):
         return [int(text) if text.isdigit() else text.lower() for text in re.split(r"(\d+)", path.name)]
     
     files = sorted(folder.glob(pattern), key=sort_key)
-    
+    ### ---end
+
     instances: list[Instance] = []
 
     for file_path in files:

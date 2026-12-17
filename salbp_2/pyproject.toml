@@ -1,7 +1,7 @@
 [project]
 name = "salbp-2"
 version = "0.1.0"
-description = "Add your description here"
+description = "Salbp_2 solver with SA"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
