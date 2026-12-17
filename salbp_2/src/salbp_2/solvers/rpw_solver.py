@@ -2,6 +2,11 @@ from collections import defaultdict
 from salbp_2.data.utils import convert_predeccessor, convert_successors
 from salbp_2.data.instance_class import Instance
 
+# Lern-Kommentare "Schritt 1, 2, ..." passen zur Übersicht (Abschnitt "RPW Solver").
+
+# Schritt 1: Gewicht pro Task.
+# Gewicht = eigene Zeit + Zeit aller Tasks, die danach kommen müssen (auch indirekt).
+# iterative_dfs sammelt diese Nachfolger. Das set zählt jeden nur einmal.
 #https://www.datacamp.com/tutorial/depth-first-search-in-python
 def iterative_dfs(precedence_list: defaultdict[int, list[int]], start: int) -> set[int]:
     gefunden: set[int] = set()  # Track visited nodes
@@ -30,6 +35,8 @@ def rpw_all(tasktimes: dict[int, int], adj: defaultdict[int, list[int]]) -> dict
     return ergebnis
 
 
+# Schritt 2: Rangliste.
+# Größtes Gewicht zuerst. Bei Gleichstand die kleinere Task-Nummer zuerst.
 def custom_sort(tasks: dict[int, int]) -> list[tuple[int, int]]:
     # https://www.geeksforgeeks.org/python/python-custom-sorting-in-list-of-tuples/
     my_list: list[tuple[int, int]] = list(tasks.items())
@@ -37,6 +44,9 @@ def custom_sort(tasks: dict[int, int]) -> list[tuple[int, int]]:
     # ergebnis: dict[int, int] = dict(my_list)
     return my_list
 
+# Schritt 3: Verteilen für ein festes c.
+# Immer nur eine Station offen. Nimm den ersten Task der Rangliste, der noch
+# passt und dessen Vorgänger schon verteilt sind. Passt keiner: nächste Station.
 # ### KI-GENERIERT -- Claude Sonnet 5.5 (Anthropic), 29.11.2026 ---start
 # task_assignment_c: Vom Autor entworfene erste Version von Claude überarbeitet
 # und so übernommen. Beleg: ki_quellen/coding_sessions/code_1.md (Ausarbeitung).
@@ -77,6 +87,9 @@ def task_assignment_c(
     return stations
 # ### KI-GENERIERT ---end
 
+# Schritt 4: c suchen.
+# Starte bei c = LC. Reichen m Stationen? Dann fertig. Sonst c + 1.
+# Höchstens bis UC = 2 * LC.
 def solve_salbp2(m: int,
                 priority_list: list[tuple[int, int]],
                 tasktimes: dict[int, int],

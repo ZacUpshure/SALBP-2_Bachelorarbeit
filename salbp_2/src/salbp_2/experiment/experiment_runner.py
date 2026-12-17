@@ -28,6 +28,8 @@ def run_experiment(all_instances: list[Instance], m: int, seed: int, time_budget
     for instance in progress:
         progress.set_postfix_str(instance.name)  
 
+        # Schritt 1: Zufall pro Instanz neu starten (jede Instanz einzeln nachrechenbar)
+        # Schritt 2: RPW-Start und Zufallsstart bauen
         # ---Initial Solution---
         rng = random.Random(seed)
         prec = instance.precedence
@@ -37,6 +39,8 @@ def run_experiment(all_instances: list[Instance], m: int, seed: int, time_budget
         c_rpw, a_rpw = rpw_solver(instance, m)
         c_random, a_random = random_solver(pred, task_times, m, seed)
 
+        # Schritt 3: SA einmal auf jeden Start laufen lassen.
+        # Achtung: beide SA-Läufe teilen sich denselben rng.
         # ---SA---
         rpw_sol: dict[int, int] = list_to_dict(a_rpw)
         rand_sol: dict[int, int] = list_to_dict(a_random)
@@ -64,6 +68,8 @@ def run_experiment(all_instances: list[Instance], m: int, seed: int, time_budget
         #     upper_bound=c_rpw,      # RPW-Taktzeit als obere Schranke
         # )
 
+        # Schritt 4: Beide Ergebnisse prüfen (is_valid). Ist eins falsch, stoppt alles.
+        # Schritt 5: Beide Ergebnisse speichern (Start-c, End-c, Verteilung).
         # ---Check and Validate---
 
         # SA_RPW
@@ -114,6 +120,7 @@ def run_experiment(all_instances: list[Instance], m: int, seed: int, time_budget
         #    "runtime": res_mip.runtime,
         # })
 
+    # Am Ende: Einstellungen einmal oben, darunter alle Ergebnisse.
     return {
         "config": {
             "m": m,

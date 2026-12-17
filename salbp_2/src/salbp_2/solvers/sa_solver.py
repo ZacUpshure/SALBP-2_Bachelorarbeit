@@ -10,10 +10,15 @@ from typing import Callable
 # https://www.geeksforgeeks.org/dsa/implement-simulated-annealing-in-python/
 
 
+# Lern-Kommentare "Schritt 1, 2, ..." passen zur Übersicht (Abschnitt "SA Solver").
+
+# Umwandlung: Liste von Stationen -> Dictionary Task -> Station.
 def list_to_dict(assignment: list[list[int]]) -> dict[int, int]:
     solution: dict[int, int] = { task: station for station, tasks in enumerate(assignment) for task in tasks }
     return solution
 
+# Schritt 1: Lösung bewerten.
+# Last jeder Station ausrechnen. Die größte Last ist c.
 def objective(solution: dict[int, int], tasktimes: dict[int, int] ):
     station_loads: defaultdict[int, int] = defaultdict(int)
     for task, station in solution.items():
@@ -22,6 +27,10 @@ def objective(solution: dict[int, int], tasktimes: dict[int, int] ):
     max_time = max(station_loads.values())
     return max_time
 
+# Teil von Schritt 2: Wohin darf Task j?
+# lo = höchste Station seiner Vorgänger (davor darf er nicht).
+# hi = niedrigste Station seiner Nachfolger (dahinter darf er nicht).
+# Beispiel: Vorgänger auf 1 und 2, Nachfolger auf 5 und 6 -> erlaubt 2 bis 5.
 def bounds(j: int, 
            solution: dict[int, int], 
            pred: defaultdict[int, list[int]], 
@@ -31,12 +40,16 @@ def bounds(j: int,
     hi: int = min((solution[s] for s in succ[j]), default=m - 1)
     return lo, hi
 
+# Schritt 2: Einen Nachbarn bauen.
+# Zufälligen Task wählen, erlaubten Bereich ausrechnen, eine andere Station
+# daraus wählen. Hat der Task keine andere Station: nächsten Task probieren.
 def shift_neighbor(solution: dict[int, int], 
                    pred: defaultdict[int, list[int]],
                    succ: defaultdict[int, list[int]], 
                    m: int, 
                    rng: random.Random, 
                    max_tries: int =100) -> dict[int, int] | None:
+    # sorted: damit der Zufall bei gleichem Seed immer denselben Task trifft
     tasks: list[int] = sorted(solution)
     for _ in range(max_tries):
         j = rng.choice(tasks)                             # zufälligen Task wählen
@@ -49,6 +62,7 @@ def shift_neighbor(solution: dict[int, int],
     
     return None
 
+# Prüfung am Start: Stimmen alle Vorränge der Startlösung?
 def is_feasible(solution: dict[int, int],
                 succ: defaultdict[int, list[int]]) -> bool:
     for i in solution:
@@ -81,6 +95,7 @@ def simulated_annealing(
     current = start.copy()
     current_score = objective(current)
 
+    # Schritt 5 (Teil 1): Die beste Lösung wird getrennt gemerkt.
     best = current.copy()
     best_score = current_score
 
@@ -88,21 +103,29 @@ def simulated_annealing(
 
     while temperature > min_temp:
         for _ in range(iterations_per_temp):
+            # Schritt 2: Nachbarn bauen und mit Schritt 1 bewerten
             candidate = shift_neighbor(current, pred, succ, m, rng)
             if candidate is None:
                 continue
             candidate_score = objective(candidate)
 
+            # Schritt 3: Annehmen oder nicht.
+            # delta <= 0 (gleich oder besser): immer annehmen.
+            # delta > 0 (schlechter): nur manchmal, je höher T, desto öfter.
             delta = candidate_score - current_score
 
             if delta <= 0 or rng.random() < math.exp(-delta / temperature):
                 current = candidate
                 current_score = candidate_score
 
+                # Schritt 5 (Teil 2): neue beste Lösung merken
                 if current_score < best_score:
                     best = current.copy()
                     best_score = current_score
 
+        # Schritt 4: Abkühlen. Nach 100 Versuchen T mal 0,95.
+        # Ende, wenn T unter min_temp fällt. Ergibt rund 225 Stufen,
+        # also rund 22.500 Schritte. Das Zeitbudget wird hier nicht benutzt.
         temperature *= cooling_rate
 
     return best, best_score

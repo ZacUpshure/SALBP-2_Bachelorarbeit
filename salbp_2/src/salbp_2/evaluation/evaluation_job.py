@@ -32,6 +32,10 @@ class InstanceRow(TypedDict):
 #  -> Schlechter 
 #  ist... Und wie groß ist der unterschied im Durchschnitt in Prozent ?.
 
+# Lern-Kommentare "Schritt 1, 2, ..." passen zur Übersicht (Abschnitt "Evaluation Job").
+
+# Schritt 1: Pro Instanz beide Ergebnisse nebeneinander stellen
+# (c mit RPW-Start und c mit Zufallsstart).
 def per_instance(results: list[Result]) -> list[InstanceRow]:
     """mittlere taktzeit SA-RPW, SA-RND"""
     werte: dict[tuple[str, str], list[int]] = {}
@@ -54,6 +58,7 @@ def per_instance(results: list[Result]) -> list[InstanceRow]:
         })
     return rows
 
+# Schritt 3: LC ausrechnen, genau wie im RPW. (Wird noch nirgends aufgerufen.)
 def lower_bound(task_times: dict[int, int], m: int) -> int:
     """LC für die Taktzeit nach Ritt & Costa (2018)"""
     longest_task = max(task_times.values())
@@ -61,6 +66,9 @@ def lower_bound(task_times: dict[int, int], m: int) -> int:
 
     return max(longest_task, workload_bound)
  
+# Schritt 2: Wie viel Prozent ist RPW besser? Dann zählen: besser, gleich, schlechter.
+# Formel: (c_zufall - c_rpw) / c_zufall * 100
+# Beispiel: c_zufall = 1100, c_rpw = 1045 -> 5 % besser.
 def summary(rows: list[InstanceRow]) -> dict[str, float]:
     """anzahl besser/gleich/schlecht"""
     better = 0

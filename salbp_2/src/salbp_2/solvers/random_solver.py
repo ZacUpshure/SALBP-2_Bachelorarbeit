@@ -11,6 +11,11 @@ from salbp_2.solvers.sa_solver import objective
 from salbp_2.data.utils import create_tasks
 
 
+# Lern-Kommentare "Schritt 1, 2, ..." passen zur Übersicht (Abschnitt "Random Solver").
+
+# Schritt 1: Reihenfolge.
+# Ein Task darf erst dran, wenn alle seine Vorgänger schon dran waren.
+# Aus allen Tasks, die gerade dürfen, wird einer zufällig gezogen.
 def random_order(tasks: list[int], pred: defaultdict[int, list[int]],
                  rng: random.Random) -> list[int]:
     order: list[int] = []
@@ -26,13 +31,19 @@ def random_order(tasks: list[int], pred: defaultdict[int, list[int]],
     return order
 
 
+# Schritt 2: Stationen.
+# Die Tasks bekommen der Reihe nach eine zufällige Station zwischen lo und hi.
 def assign_random_stations(order: list[int], 
                            pred: defaultdict[int, list[int]],
                            m: int, 
                            rng: random.Random) -> dict[int, int]:
     solution: dict[int, int] = {}
     for j in order:
+        # lo = niedrigste erlaubte Station = höchste Station der Vorgänger.
+        # Beispiel: Vorgänger auf Station 1, 3, 2 -> lo = 3.
         lo = max((solution[p] for p in pred[j]), default=0)      # aus den Vorgängern
+        # hi = immer die letzte Station. Die Nachfolger sind noch nicht verteilt
+        # und bekommen später selbst eine Station ab dieser hier.
         hi = m - 1                                               # aus den Nachfolgern
         solution[j] = rng.randint(lo, hi)
 
@@ -53,5 +64,6 @@ def random_solver(pred: defaultdict[int, list[int]],
         stations[solution[i]].append(i)
     # E: jeden Task in die Liste seiner Station einfügen
 
+    # Schritt 3: Taktzeit c ausrechnen = die größte Last.
     c = objective(solution, task_times)         # F
     return c, stations
