@@ -46,7 +46,7 @@ gekennzeichnet.
 | `data/utils.py`: `dict_to_list`, `is_valid` | KI-generiert (Claude, 07.12.2026) | Chat „Check and validate im Experiment Runner“ |
 | `experiment/experiment_runner.py` | teilweise KI-generiert (Claude, 07.12.2026): Typangabe `dict[str, Any]`, Rückgabe `{"config", "results"}`, `tqdm`, Prüfblock, MIP-Block (auskommentiert); Ablauf und Felder vom Autor | Chat „Check and validate im Experiment Runner“ |
 | `solvers/random_solver.py` | KI-gestützt: Gerüst mit Lücken (`TODO 1–3`, `C–F`) von Claude, Lücken vom Autor gefüllt (07.12.2026) | Chat „mip_solver.py Fehler beheben“ |
-| `solvers/mip_solver.py` | KI-überarbeitet (Claude, 28.11. und 07.12.2026): Zeitlimit-Fehler, Typangaben, Umstellung auf `Instance`, `validate` | Chats „Übersicht bestehender Codebase“, „mip_solver.py Fehler beheben“ |
+| `solvers/mip_solver.py` | vollständig KI-generiert (Claude); später von Claude angepasst (28.11. und 07.12.2026: Zeitlimit-Fehler, Typangaben, Umstellung auf `Instance`, `validate`). Im Experiment nicht verwendet, mit der Betreuerin abgesprochen; Vergleichswert ist die untere Schranke LC | Chats „Übersicht bestehender Codebase“, „mip_solver.py Fehler beheben“ |
 | `demo.py`: MIP-Teil | KI-generiert (Claude, 07.12.2026) | Chat „mip_solver.py Fehler beheben“ |
 | `evaluation/evaluation_job.py`: `Result`, `InstanceRow` | KI-generiert (Claude, 13.12.2026, Pylance-Typen) | Chat „Pylance-Typen in evaluation_job.py“ |
 | `solvers/rpw_solver.py`: `rpw`, `rpw_all`, `solve_salbp2`; `solvers/sa_solver.py`: `list_to_dict`, `objective`, `bounds`, `shift_neighbor`, `is_feasible` | vom Autor geschrieben, KI als Tutor (Fragen, Hinweise, Testdaten) | Chat „Software aus main.pdf schrittweise bauen“, `ki_quellen/coding_sessions/code_2.md` |

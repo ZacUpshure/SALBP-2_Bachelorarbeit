@@ -1,6 +1,9 @@
 # ---------------------------------------------------------------------------
-# KI-ÜBERARBEITET: Claude (Anthropic) hat diese Datei auf Anweisung des Autors
-# angepasst (Belege in claude-export-2026-12-13):
+# KI-GENERIERT: vollständige Datei von Claude (Anthropic) erstellt.
+# Wird im Experiment nicht verwendet (Aufruf im Runner auskommentiert); mit der
+# Betreuerin abgesprochen, da das MIP nicht zum Hauptthema gehört. Als
+# Vergleichswert dient stattdessen die untere Schranke LC (lower_bound).
+# Spätere Anpassungen durch Claude (Belege in claude-export-2026-12-13):
 #   - 28.11.2026: Zeitlimit-Fehler behoben (SetTimeLimit mindestens 1 ms),
 #     Installation von OR-Tools (Chat "Übersicht bestehender Codebase")
 #   - 07.12.2026: Typangaben und pyright-Kommentare, Umstellung auf die
