@@ -1,3 +1,13 @@
+# ---------------------------------------------------------------------------
+# KI-ÜBERARBEITET: Claude (Anthropic) hat diese Datei auf Anweisung des Autors
+# angepasst (Belege in claude-export-2026-12-13):
+#   - 28.11.2026: Zeitlimit-Fehler behoben (SetTimeLimit mindestens 1 ms),
+#     Installation von OR-Tools (Chat "Übersicht bestehender Codebase")
+#   - 07.12.2026: Typangaben und pyright-Kommentare, Umstellung auf die
+#     Instance-Klasse, Rückgabe als Stationslisten, validate
+#     (Chat "mip_solver.py Fehler beheben")
+# Siehe docs/KI_Nutzung.md.
+# ---------------------------------------------------------------------------
 # OR-Tools liefert für pywraplp keine Typinformationen; die folgenden Pylance-Meldungen
 # stammen daher aus der Bibliothek und werden nur für diese Datei abgeschaltet.
 # pyright: reportMissingTypeStubs=false, reportAttributeAccessIssue=false

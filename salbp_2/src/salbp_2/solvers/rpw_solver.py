@@ -37,6 +37,10 @@ def custom_sort(tasks: dict[int, int]) -> list[tuple[int, int]]:
     # ergebnis: dict[int, int] = dict(my_list)
     return my_list
 
+# ### KI-GENERIERT -- Claude Sonnet 5.5 (Anthropic), 29.11.2026 ---start
+# task_assignment_c: Vom Autor entworfene erste Version von Claude überarbeitet
+# und so übernommen. Beleg: ki_quellen/coding_sessions/code_1.md (Ausarbeitung).
+# Siehe docs/KI_Nutzung.md.
 def task_assignment_c(
     priority_list: list[tuple[int, int]],
     tasktimes: dict[int, int],
@@ -71,6 +75,7 @@ def task_assignment_c(
         # print(f"Station {len(stations)}: {station}, Auslastung {load}/{c}")
 
     return stations
+# ### KI-GENERIERT ---end
 
 def solve_salbp2(m: int,
                 priority_list: list[tuple[int, int]],

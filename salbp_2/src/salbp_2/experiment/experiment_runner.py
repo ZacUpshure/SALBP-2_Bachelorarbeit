@@ -1,3 +1,13 @@
+# ---------------------------------------------------------------------------
+# TEILWEISE KI-GENERIERT: Ablauf der Schleife und Felder in results vom Autor.
+# Von Claude (Anthropic) am 07.12.2026 übernommen (Chat "Check and validate im
+# Experiment Runner", claude-export-2026-12-13):
+#   - Typangabe dict[str, Any] und Rückgabe als {"config": ..., "results": ...}
+#   - Fortschrittsanzeige mit tqdm (Import und Schleifenkopf)
+#   - Aufruf von dict_to_list / is_valid im Block "Check and Validate"
+#   - MIP-Block (auskommentiert)
+# Siehe docs/KI_Nutzung.md.
+# ---------------------------------------------------------------------------
 from salbp_2.solvers.rpw_solver import rpw_solver
 from salbp_2.data.utils import convert_predeccessor, convert_successors, is_valid, dict_to_list
 from salbp_2.solvers.random_solver import random_solver

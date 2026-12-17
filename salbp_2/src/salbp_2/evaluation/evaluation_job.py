@@ -2,6 +2,11 @@ from statistics import mean
 from typing import TypedDict
 
 
+# ### KI-GENERIERT -- Claude (Anthropic), 13.12.2026 ---start
+# Typdefinitionen Result und InstanceRow (Behebung von Pylance-Meldungen).
+# Beleg: claude-export-2026-12-13, Chat "Pylance-Typen in evaluation_job.py".
+# Die Funktionen per_instance, lower_bound und summary schrieb der Autor
+# (KI als Tutor), siehe docs/KI_Nutzung.md.
 class Result(TypedDict):
     instance: str
     variant: str
@@ -12,6 +17,7 @@ class InstanceRow(TypedDict):
     instance: str
     c_rpw: float
     c_random: float
+# ### KI-GENERIERT ---end
 
 # ist SA mit RPW besser als SA mit RND
 

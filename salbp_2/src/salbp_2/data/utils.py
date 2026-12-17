@@ -23,6 +23,10 @@ def create_tasks(task_times: dict[int, int]) -> list[int]:
     tasks: list[int] = list(task_times.keys())
     return tasks
 
+# ### KI-GENERIERT -- Claude (Anthropic), 07.12.2026 ---start
+# dict_to_list und is_valid: von Claude vorgeschlagen und so übernommen.
+# Beleg: claude-export-2026-12-13, Chat "Check and validate im Experiment Runner".
+# Siehe docs/KI_Nutzung.md.
 def dict_to_list(solution: dict[int, int], m: int) -> list[list[int]]:
     stations: list[list[int]] = [[] for _ in range(m)]
     for task, station in solution.items():
@@ -40,3 +44,4 @@ def is_valid(assignment: list[list[int]], c: float, task_times: dict[int, int],
     if any(station_of[a] > station_of[b] for a, b in precedence):   # Vorrang
         return False
     return max(sum(task_times[t] for t in s) for s in assignment) == c   # Taktzeit stimmt
+# ### KI-GENERIERT ---end

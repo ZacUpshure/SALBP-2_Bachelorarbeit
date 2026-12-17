@@ -52,6 +52,8 @@ assert test_sol == vorher      # alte Lösung unverändert
 print("alle 1000 Tests bestanden")
 
 ################ MIP solver test ####################
+# KI-GENERIERT: MIP-Teil dieses Beispiels von Claude (Anthropic) am 07.12.2026
+# vervollständigt (Chat "mip_solver.py Fehler beheben"). Siehe docs/KI_Nutzung.md.
 # time_budget: float = 100
 
 # res = solve_salbp2_mip(
