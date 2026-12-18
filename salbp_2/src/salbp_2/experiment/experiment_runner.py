@@ -1,7 +1,6 @@
 # ---------------------------------------------------------------------------
 # TEILWEISE KI-GENERIERT: Ablauf der Schleife und Felder in results vom Autor.
-# Von Claude (Anthropic) am 07.12.2026 übernommen (Chat "Check and validate im
-# Experiment Runner", claude-export-2026-12-13):
+# Von Claude (Anthropic) am 07.12.2026 übernommen (KI: K15):
 #   - Typangabe dict[str, Any] und Rückgabe als {"config": ..., "results": ...}
 #   - Fortschrittsanzeige mit tqdm (Import und Schleifenkopf)
 #   - Aufruf von dict_to_list / is_valid im Block "Check and Validate"

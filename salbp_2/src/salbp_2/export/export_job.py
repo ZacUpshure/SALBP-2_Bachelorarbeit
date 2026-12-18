@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------
 # KI-GENERIERT: vollständige Datei erstellt von Claude Opus 5.5 (Anthropic)
-# am 14.12.2026 auf Anweisung des Autors. Siehe docs/KI_Nutzung.md.
+# am 14.12.2026 auf Anweisung des Autors. KI: K18. Siehe docs/KI_Nutzung.md.
 # Grund: Die geplante Bearbeitungszeit für die Implementierung war abgelaufen.
 # Ab diesem Stand (14.12.2026) wurde der verbleibende Quelltext KI-generiert.
 # ---------------------------------------------------------------------------

@@ -4,7 +4,7 @@ from typing import TypedDict
 
 # ### KI-GENERIERT -- Claude (Anthropic), 13.12.2026 ---start
 # Typdefinitionen Result und InstanceRow (Behebung von Pylance-Meldungen).
-# Beleg: claude-export-2026-12-13, Chat "Pylance-Typen in evaluation_job.py".
+# KI: K17
 # Die Funktionen per_instance, lower_bound und summary schrieb der Autor
 # (KI als Tutor), siehe docs/KI_Nutzung.md.
 class Result(TypedDict):

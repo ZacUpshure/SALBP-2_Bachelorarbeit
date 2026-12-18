@@ -49,7 +49,7 @@ def custom_sort(tasks: dict[int, int]) -> list[tuple[int, int]]:
 # passt und dessen Vorgänger schon verteilt sind. Passt keiner: nächste Station.
 # ### KI-GENERIERT -- Claude Sonnet 5.5 (Anthropic), 29.11.2026 ---start
 # task_assignment_c: Vom Autor entworfene erste Version von Claude überarbeitet
-# und so übernommen. Beleg: ki_quellen/coding_sessions/code_1.md (Ausarbeitung).
+# und so übernommen. KI: K06
 # Siehe docs/KI_Nutzung.md.
 def task_assignment_c(
     priority_list: list[tuple[int, int]],

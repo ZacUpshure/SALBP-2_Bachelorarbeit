@@ -25,7 +25,7 @@ def create_tasks(task_times: dict[int, int]) -> list[int]:
 
 # ### KI-GENERIERT -- Claude (Anthropic), 07.12.2026 ---start
 # dict_to_list und is_valid: von Claude vorgeschlagen und so übernommen.
-# Beleg: claude-export-2026-12-13, Chat "Check and validate im Experiment Runner".
+# KI: K15
 # Siehe docs/KI_Nutzung.md.
 def dict_to_list(solution: dict[int, int], m: int) -> list[list[int]]:
     stations: list[list[int]] = [[] for _ in range(m)]

@@ -2,7 +2,7 @@
 # KI-GESTÜTZT: Gerüst mit Lücken (Kommentare "TODO 1-3" und "C-F") von Claude
 # (Anthropic) am 07.12.2026 vorgegeben; die Lücken hat der Autor selbst gefüllt.
 # Entscheidung für zufällige Stationen (Variante B) durch den Autor.
-# Beleg: claude-export-2026-12-13, Chat "mip_solver.py Fehler beheben".
+# KI: K16
 # Siehe docs/KI_Nutzung.md.
 # ---------------------------------------------------------------------------
 import random
