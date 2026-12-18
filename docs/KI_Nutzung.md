@@ -50,6 +50,7 @@ liegen im KI-Quellen-Repository (siehe oben). Im Quelltext sind sie mit Kommenta
 | `solvers/random_solver.py` | KI-gestützt: Gerüst mit Lücken (`TODO 1–3`, `C–F`) von Claude, Lücken vom Autor gefüllt (07.12.2026) | K16 |
 | `solvers/mip_solver.py` | vollständig KI-generiert (Claude); später von Claude angepasst (28.11. und 07.12.2026: Zeitlimit-Fehler, Typangaben, Umstellung auf `Instance`, `validate`). Im Experiment nicht verwendet, mit der Betreuerin abgesprochen; Vergleichswert ist die untere Schranke LC | K14, K16 |
 | `demo.py`: MIP-Teil | KI-generiert (Claude, 07.12.2026) | K16 |
+| `solvers/sa_solver.py` (frühere Fassung) | KI-Fehlerbehebung (Claude, 01.12.2026): vier Fehler direkt behoben (`import time`, `.items()` in `objective`, `rng` als Parameter, Nachfolger statt Paarliste für `is_feasible`); Datei danach vom Autor überarbeitet, erhalten sind `.items()` und die Übergabe von `succ` | K14 |
 | `evaluation/evaluation_job.py`: `Result`, `InstanceRow` | KI-generiert (Claude, 13.12.2026, Pylance-Typen) | K17 |
 | `solvers/rpw_solver.py`: `rpw`, `rpw_all`, `solve_salbp2`; `solvers/sa_solver.py`: `list_to_dict`, `objective`, `bounds`, `shift_neighbor`, `is_feasible` | vom Autor geschrieben, KI als Tutor (Fragen, Hinweise, Testdaten) | K07, K11, K12 |
 | Vorlagen aus dem Web | `iterative_dfs` (DataCamp), `custom_sort` (GeeksforGeeks), Hauptschleife von `simulated_annealing` (GeeksforGeeks) | Links im Code |

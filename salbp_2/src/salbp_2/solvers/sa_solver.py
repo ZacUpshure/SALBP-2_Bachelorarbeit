@@ -9,6 +9,14 @@ from typing import Callable
 
 # https://www.geeksforgeeks.org/dsa/implement-simulated-annealing-in-python/
 
+# KI-FEHLERBEHEBUNG -- Claude Sonnet 5.5 (Anthropic), 01.12.2026. KI: K14
+# In einer früheren Fassung dieser Datei hat Claude auf Anfrage des Autors vier
+# Fehler direkt behoben: fehlendes "import time", Schleife über .items() in
+# objective, rng als Parameter der Nachbarfunktion, Übergabe der Nachfolger
+# (statt der Paarliste) an is_feasible. Die Datei wurde danach vom Autor
+# überarbeitet (KI als Tutor, KI: K07). Davon erhalten sind .items() in objective
+# und die Übergabe von succ an is_feasible. Siehe docs/KI_Nutzung.md.
+
 
 # Lern-Kommentare "Schritt 1, 2, ..." passen zur Übersicht (Abschnitt "SA Solver").
 
@@ -21,7 +29,7 @@ def list_to_dict(assignment: list[list[int]]) -> dict[int, int]:
 # Last jeder Station ausrechnen. Die größte Last ist c.
 def objective(solution: dict[int, int], tasktimes: dict[int, int] ):
     station_loads: defaultdict[int, int] = defaultdict(int)
-    for task, station in solution.items():
+    for task, station in solution.items():         # KI: K14 (Fehlerbehebung)
         station_loads[station] += tasktimes[task] 
 
     max_time = max(station_loads.values())
